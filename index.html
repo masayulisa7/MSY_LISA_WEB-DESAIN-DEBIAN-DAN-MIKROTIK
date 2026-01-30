@@ -1,0 +1,1760 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembelajaran Mikrotik &amp; Debian</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .gradient-mikrotik {
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 50%, #1e40af 100%);
+    }
+    .gradient-debian {
+      background: linear-gradient(135deg, #a855f7 0%, #7c3aed 50%, #6d28d9 100%);
+    }
+    .gradient-main {
+      background: linear-gradient(135deg, #ecfdf5 0%, #dbeafe 50%, #f3e8ff 100%);
+    }
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
+    }
+    .progress-ring {
+      transition: stroke-dashoffset 0.5s ease;
+    }
+    .fade-in {
+      animation: fadeIn 0.4s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-up {
+      animation: slideUp 0.5s ease-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .chapter-card {
+      transition: all 0.3s ease;
+    }
+    .chapter-card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.2);
+    }
+    .btn-primary {
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: scale(1.05);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto gradient-main"><!-- Content will be rendered by JavaScript -->
+  </div>
+  <script>
+    // ==================== CONFIG & STATE ====================
+    const defaultConfig = {
+      app_title: 'Pembelajaran Mikrotik & Debian',
+      welcome_text: 'Selamat Datang!',
+      primary_color: '#3b82f6',
+      secondary_color: '#a855f7',
+      text_color: '#1e293b',
+      background_color: '#f0fdf4',
+      surface_color: '#ffffff',
+      font_family: 'Plus Jakarta Sans',
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+    let progressData = [];
+    let currentPage = 'home';
+    let currentChapter = null;
+    let currentCategory = null;
+    let isLoading = false;
+
+    // ==================== MATERI DATA ====================
+    const mikrotikChapters = [
+      {
+        id: 'mikrotik-1',
+        title: 'Pengenalan Mikrotik dan Router',
+        icon: '🌐',
+        content: {
+          sections: [
+            {
+              title: '📌 Pengertian Mikrotik',
+              content: `<p class="mb-4">Mikrotik adalah sebuah sistem operasi berbasis Linux yang digunakan untuk mengubah komputer biasa menjadi router jaringan yang handal dan powerful. Mikrotik dikembangkan oleh perusahaan MikroTikls yang berbasis di Latvia sejak tahun 1996.</p>
+              <p class="mb-4">Mikrotik hadir dalam dua bentuk utama:</p>
+              <ul class="list-disc pl-6 mb-4 space-y-2">
+                <li><strong>RouterOS:</strong> Sistem operasi yang dapat diinstal pada PC biasa untuk dijadikan router</li>
+                <li><strong>RouterBoard:</strong> Perangkat keras (hardware) yang sudah terintegrasi dengan RouterOS</li>
+              </ul>
+              <p>Mikrotik menjadi pilihan populer di Indonesia karena harganya yang terjangkau, fitur yang lengkap, dan kemudahan dalam konfigurasi melalui aplikasi Winbox.</p>`
+            },
+            {
+              title: '📌 Pengertian Router',
+              content: `<p class="mb-4">Router adalah perangkat jaringan yang berfungsi untuk menghubungkan dua atau lebih jaringan yang berbeda dan meneruskan paket data antar jaringan tersebut. Router bekerja pada Layer 3 (Network Layer) dalam model OSI.</p>
+              <p class="mb-4"><strong>Fungsi utama router:</strong></p>
+              <ul class="list-disc pl-6 mb-4 space-y-2">
+                <li>Menghubungkan jaringan LAN ke internet (WAN)</li>
+                <li>Menentukan jalur terbaik untuk pengiriman paket data (routing)</li>
+                <li>Memfilter lalu lintas data berdasarkan aturan tertentu</li>
+                <li>Membagi bandwidth dan mengatur Quality of Service (QoS)</li>
+                <li>Menyediakan keamanan jaringan melalui firewall</li>
+              </ul>`
+            },
+            {
+              title: '📌 Fungsi Mikrotik dalam Jaringan',
+              content: `<p class="mb-4">Mikrotik memiliki berbagai fungsi penting dalam infrastruktur jaringan:</p>
+              <div class="grid gap-3 mb-4">
+                <div class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">
+                  <strong>1. Gateway Internet:</strong> Menghubungkan jaringan lokal ke internet
+                </div>
+                <div class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">
+                  <strong>2. Bandwidth Management:</strong> Mengatur dan membagi kecepatan internet
+                </div>
+                <div class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">
+                  <strong>3. Hotspot Server:</strong> Menyediakan layanan login untuk akses WiFi
+                </div>
+                <div class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">
+                  <strong>4. VPN Server:</strong> Membuat koneksi aman antar jaringan
+                </div>
+                <div class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">
+                  <strong>5. Firewall:</strong> Melindungi jaringan dari ancaman keamanan
+                </div>
+              </div>`
+            },
+            {
+              title: '📌 Contoh Penggunaan Nyata',
+              content: `<p class="mb-4">Berikut contoh penerapan Mikrotik di berbagai tempat:</p>
+              <div class="space-y-3">
+                <div class="bg-gradient-to-r from-blue-100 to-blue-50 p-4 rounded-xl">
+                  <strong>🏫 Sekolah/Kampus:</strong>
+                  <p class="text-sm mt-1">Membagi bandwidth untuk lab komputer, ruang guru, dan area hotspot siswa dengan sistem voucher login</p>
+                </div>
+                <div class="bg-gradient-to-r from-blue-100 to-blue-50 p-4 rounded-xl">
+                  <strong>🏢 Kantor:</strong>
+                  <p class="text-sm mt-1">Memisahkan jaringan departemen, memblokir situs tertentu, dan mengatur prioritas bandwidth untuk aplikasi penting</p>
+                </div>
+                <div class="bg-gradient-to-r from-blue-100 to-blue-50 p-4 rounded-xl">
+                  <strong>☕ Warnet/Cafe:</strong>
+                  <p class="text-sm mt-1">Sistem billing hotspot berbasis waktu atau kuota dengan manajemen user</p>
+                </div>
+                <div class="bg-gradient-to-r from-blue-100 to-blue-50 p-4 rounded-xl">
+                  <strong>🏘️ RT/RW Net:</strong>
+                  <p class="text-sm mt-1">Membagi koneksi internet ke banyak rumah dengan sistem pembagian bandwidth yang adil</p>
+                </div>
+              </div>`
+            }
+          ],
+          caseStudy: {
+            title: '📋 Studi Kasus',
+            problem: `<p class="mb-3"><strong>Permasalahan:</strong></p>
+            <p class="mb-4 bg-red-50 p-4 rounded-lg border-l-4 border-red-400">Sebuah sekolah memiliki 3 lab komputer dengan total 90 PC yang terhubung ke satu koneksi internet 100 Mbps. Saat jam pelajaran, semua lab aktif secara bersamaan dan siswa sering mengeluh internet lambat. Beberapa siswa juga ketahuan membuka situs game online dan media sosial saat jam pelajaran.</p>`,
+            solution: `<p class="mb-3"><strong>Penyelesaian dengan Mikrotik:</strong></p>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+                <p><strong>Pasang Mikrotik sebagai router utama</strong> - Hubungkan ISP ke Mikrotik, lalu distribusikan ke setiap lab melalui switch</p>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+                <p><strong>Konfigurasi Queue Tree</strong> - Bagi bandwidth 100 Mbps menjadi 30 Mbps per lab agar adil</p>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+                <p><strong>Aktifkan Layer 7 Protocol</strong> - Blokir situs game online dan media sosial di jam sekolah</p>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
+                <p><strong>Setup Scheduler</strong> - Atur pemblokiran otomatis aktif jam 07:00-15:00</p>
+              </div>
+            </div>
+            <div class="mt-4 bg-blue-100 p-4 rounded-xl">
+              <p class="font-semibold text-blue-800">✅ Hasil: Internet stabil di setiap lab dan siswa fokus belajar!</p>
+            </div>`
+          }
+        }
+      },
+      {
+        id: 'mikrotik-2',
+        title: 'Konfigurasi Dasar Mikrotik',
+        icon: '⚙️',
+        content: {
+          sections: [
+            {
+              title: '📌 Login ke Mikrotik',
+              content: `<p class="mb-4">Ada beberapa cara untuk mengakses dan melakukan konfigurasi pada Mikrotik:</p>
+              <div class="space-y-3 mb-4">
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                  <strong>1. Winbox (Rekomendasi)</strong>
+                  <p class="text-sm mt-1">Aplikasi GUI berbasis Windows untuk konfigurasi visual. Bisa login via MAC Address atau IP Address.</p>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                  <strong>2. WebFig</strong>
+                  <p class="text-sm mt-1">Akses via browser dengan mengetikkan IP Mikrotik. Tampilan mirip Winbox berbasis web.</p>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                  <strong>3. SSH/Telnet</strong>
+                  <p class="text-sm mt-1">Akses command line untuk administrator berpengalaman. Menggunakan aplikasi seperti PuTTY.</p>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                  <strong>4. Serial Console</strong>
+                  <p class="text-sm mt-1">Koneksi langsung via kabel serial. Digunakan saat tidak bisa akses via jaringan.</p>
+                </div>
+              </div>
+              <p class="bg-yellow-50 p-3 rounded-lg"><strong>💡 Tips:</strong> Default login Mikrotik adalah username: <code class="bg-gray-200 px-2 py-1 rounded">admin</code> dengan password kosong. Segera ganti password setelah login pertama!</p>`
+            },
+            {
+              title: '📌 IP Address dan Interface',
+              content: `<p class="mb-4">Interface adalah port fisik atau virtual pada Mikrotik untuk menghubungkan jaringan. Setiap interface perlu dikonfigurasi IP Address agar bisa berkomunikasi.</p>
+              <p class="mb-3"><strong>Jenis Interface pada Mikrotik:</strong></p>
+              <ul class="list-disc pl-6 mb-4 space-y-2">
+                <li><strong>Ethernet (ether1, ether2, dst):</strong> Port kabel LAN fisik</li>
+                <li><strong>Wireless (wlan1):</strong> Interface WiFi</li>
+                <li><strong>Bridge:</strong> Menggabungkan beberapa interface menjadi satu</li>
+                <li><strong>VLAN:</strong> Virtual LAN untuk segmentasi jaringan</li>
+              </ul>
+              <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm mb-4">
+                <p class="text-gray-400"># Menambah IP Address via terminal</p>
+                <p>/ip address add address=192.168.1.1/24 interface=ether2</p>
+                <p class="mt-2 text-gray-400"># Melihat daftar IP Address</p>
+                <p>/ip address print</p>
+              </div>`
+            },
+            {
+              title: '📌 Fungsi Winbox',
+              content: `<p class="mb-4">Winbox adalah aplikasi administrasi Mikrotik berbasis GUI yang paling populer digunakan. Dikembangkan oleh Mikrotik dan dapat diunduh gratis dari website resmi.</p>
+              <p class="mb-3"><strong>Fitur Utama Winbox:</strong></p>
+              <div class="grid gap-2 mb-4">
+                <div class="flex items-center gap-2 bg-blue-50 p-3 rounded-lg">
+                  <span class="text-xl">🔍</span>
+                  <span>Neighbor Discovery - Menemukan perangkat Mikrotik di jaringan</span>
+                </div>
+                <div class="flex items-center gap-2 bg-blue-50 p-3 rounded-lg">
+                  <span class="text-xl">📊</span>
+                  <span>Traffic Monitor - Memantau penggunaan bandwidth real-time</span>
+                </div>
+                <div class="flex items-center gap-2 bg-blue-50 p-3 rounded-lg">
+                  <span class="text-xl">📁</span>
+                  <span>File Manager - Mengelola file di Mikrotik</span>
+                </div>
+                <div class="flex items-center gap-2 bg-blue-50 p-3 rounded-lg">
+                  <span class="text-xl">🔧</span>
+                  <span>Terminal - Akses command line dari dalam Winbox</span>
+                </div>
+              </div>`
+            },
+            {
+              title: '📌 Contoh Konfigurasi Dasar',
+              content: `<p class="mb-4">Berikut langkah konfigurasi dasar Mikrotik untuk koneksi internet:</p>
+              <div class="space-y-4">
+                <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm">
+                  <p class="text-yellow-400 mb-2"># 1. Set IP Address untuk interface WAN (ke ISP)</p>
+                  <p>/ip address add address=192.168.100.2/24 interface=ether1</p>
+                  <p class="text-yellow-400 mt-3 mb-2"># 2. Set IP Address untuk interface LAN (ke client)</p>
+                  <p>/ip address add address=192.168.1.1/24 interface=ether2</p>
+                  <p class="text-yellow-400 mt-3 mb-2"># 3. Set Gateway (IP router ISP)</p>
+                  <p>/ip route add gateway=192.168.100.1</p>
+                  <p class="text-yellow-400 mt-3 mb-2"># 4. Set DNS Server</p>
+                  <p>/ip dns set servers=8.8.8.8,8.8.4.4 allow-remote-requests=yes</p>
+                  <p class="text-yellow-400 mt-3 mb-2"># 5. Konfigurasi NAT Masquerade</p>
+                  <p>/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade</p>
+                </div>
+              </div>`
+            }
+          ],
+          caseStudy: {
+            title: '📋 Studi Kasus',
+            problem: `<p class="mb-3"><strong>Permasalahan:</strong></p>
+            <p class="mb-4 bg-red-50 p-4 rounded-lg border-l-4 border-red-400">Seorang teknisi baru di sebuah kantor diminta untuk mengkonfigurasi Mikrotik RouterBoard yang baru dibeli. ISP memberikan IP statis 203.100.50.10/30 dengan gateway 203.100.50.9. Jaringan internal harus menggunakan range IP 10.10.10.0/24. Total ada 20 komputer yang harus bisa terkoneksi internet.</p>`,
+            solution: `<p class="mb-3"><strong>Langkah Penyelesaian:</strong></p>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+                <div>
+                  <p><strong>Download Winbox</strong> dari mikrotik.com dan hubungkan laptop ke ether2</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+                <div>
+                  <p><strong>Login via MAC Address</strong> karena belum ada IP. Klik tab Neighbors di Winbox</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+                <div>
+                  <p><strong>Set IP ether1</strong> (WAN): 203.100.50.10/30</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
+                <div>
+                  <p><strong>Set IP ether2</strong> (LAN): 10.10.10.1/24</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">5</span>
+                <div>
+                  <p><strong>Tambah Route</strong>: Gateway 203.100.50.9</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">6</span>
+                <div>
+                  <p><strong>Setup NAT Masquerade</strong> agar client bisa akses internet</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 bg-blue-100 p-4 rounded-xl">
+              <p class="font-semibold text-blue-800">✅ Hasil: Semua 20 komputer berhasil terkoneksi internet!</p>
+            </div>`
+          }
+        }
+      },
+      {
+        id: 'mikrotik-3',
+        title: 'DHCP Server pada Mikrotik',
+        icon: '📡',
+        content: {
+          sections: [
+            {
+              title: '📌 Pengertian DHCP',
+              content: `<p class="mb-4"><strong>DHCP (Dynamic Host Configuration Protocol)</strong> adalah protokol jaringan yang memungkinkan server untuk memberikan IP Address secara otomatis kepada client. Dengan DHCP, administrator tidak perlu mengatur IP di setiap komputer secara manual.</p>
+              <p class="mb-4">Komponen DHCP:</p>
+              <ul class="list-disc pl-6 mb-4 space-y-2">
+                <li><strong>DHCP Server:</strong> Perangkat yang memberikan IP (biasanya router)</li>
+                <li><strong>DHCP Client:</strong> Perangkat yang meminta IP (komputer, HP, dll)</li>
+                <li><strong>DHCP Pool:</strong> Range IP yang tersedia untuk dibagikan</li>
+                <li><strong>Lease Time:</strong> Durasi pinjam pakai IP Address</li>
+              </ul>`
+            },
+            {
+              title: '📌 Cara Kerja DHCP (DORA Process)',
+              content: `<p class="mb-4">DHCP bekerja dengan proses yang disebut <strong>DORA</strong>:</p>
+              <div class="space-y-3 mb-4">
+                <div class="flex items-start gap-3 bg-blue-50 p-4 rounded-lg">
+                  <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">D</span>
+                  <div>
+                    <strong>Discover</strong>
+                    <p class="text-sm text-gray-600">Client broadcast pesan untuk mencari DHCP Server di jaringan</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3 bg-green-50 p-4 rounded-lg">
+                  <span class="bg-green-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">O</span>
+                  <div>
+                    <strong>Offer</strong>
+                    <p class="text-sm text-gray-600">Server merespon dengan menawarkan IP Address yang tersedia</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3 bg-yellow-50 p-4 rounded-lg">
+                  <span class="bg-yellow-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">R</span>
+                  <div>
+                    <strong>Request</strong>
+                    <p class="text-sm text-gray-600">Client meminta IP yang ditawarkan server</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3 bg-purple-50 p-4 rounded-lg">
+                  <span class="bg-purple-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">A</span>
+                  <div>
+                    <strong>Acknowledge</strong>
+                    <p class="text-sm text-gray-600">Server mengkonfirmasi dan client bisa menggunakan IP tersebut</p>
+                  </div>
+                </div>
+              </div>`
+            },
+            {
+              title: '📌 Konfigurasi DHCP Server di Mikrotik',
+              content: `<p class="mb-4">Cara setup DHCP Server melalui Winbox:</p>
+              <ol class="list-decimal pl-6 mb-4 space-y-2">
+                <li>Buka menu <strong>IP → DHCP Server</strong></li>
+                <li>Klik <strong>DHCP Setup</strong> untuk wizard otomatis</li>
+                <li>Pilih interface yang akan menjadi DHCP Server (misal: ether2)</li>
+                <li>Tentukan range IP Pool (misal: 192.168.1.10-192.168.1.254)</li>
+                <li>Set gateway dan DNS Server</li>
+                <li>Tentukan Lease Time (default 10 menit)</li>
+              </ol>
+              <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm">
+                <p class="text-gray-400"># Setup DHCP via terminal</p>
+                <p>/ip pool add name=dhcp_pool ranges=192.168.1.10-192.168.1.254</p>
+                <p class="mt-2">/ip dhcp-server add name=dhcp1 interface=ether2 address-pool=dhcp_pool</p>
+                <p class="mt-2">/ip dhcp-server network add address=192.168.1.0/24 gateway=192.168.1.1 dns-server=8.8.8.8</p>
+              </div>`
+            },
+            {
+              title: '📌 Fitur Tambahan DHCP',
+              content: `<div class="space-y-3">
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                  <strong>Static Lease (Reservasi IP)</strong>
+                  <p class="text-sm mt-1">Memberikan IP tetap untuk perangkat tertentu berdasarkan MAC Address. Berguna untuk server, printer, atau CCTV.</p>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                  <strong>Lease Time Management</strong>
+                  <p class="text-sm mt-1">Mengatur durasi pemakaian IP. Semakin singkat, IP lebih cepat tersedia kembali untuk perangkat lain.</p>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                  <strong>DHCP Alert</strong>
+                  <p class="text-sm mt-1">Notifikasi jika ada DHCP Server lain (rogue DHCP) di jaringan yang bisa menyebabkan konflik.</p>
+                </div>
+              </div>`
+            }
+          ],
+          caseStudy: {
+            title: '📋 Studi Kasus',
+            problem: `<p class="mb-3"><strong>Permasalahan:</strong></p>
+            <p class="mb-4 bg-red-50 p-4 rounded-lg border-l-4 border-red-400">Sebuah cafe dengan WiFi gratis memiliki 50 meja. Pemilik ingin setiap pengunjung mendapat IP otomatis saat connect WiFi, tapi IP hanya berlaku 2 jam. Setelah 2 jam, pengunjung harus reconnect. Selain itu, ada 3 mesin kasir dan 2 CCTV yang harus punya IP tetap.</p>`,
+            solution: `<p class="mb-3"><strong>Penyelesaian:</strong></p>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+                <div>
+                  <p><strong>Setup DHCP Pool</strong></p>
+                  <p class="text-sm text-gray-600">Range: 192.168.1.20 - 192.168.1.200 (untuk 180 device)</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+                <div>
+                  <p><strong>Set Lease Time</strong></p>
+                  <p class="text-sm text-gray-600">Ubah lease time menjadi 02:00:00 (2 jam)</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+                <div>
+                  <p><strong>Buat Static Lease untuk kasir</strong></p>
+                  <p class="text-sm text-gray-600">Kasir 1: 192.168.1.11, Kasir 2: 192.168.1.12, Kasir 3: 192.168.1.13</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
+                <div>
+                  <p><strong>Buat Static Lease untuk CCTV</strong></p>
+                  <p class="text-sm text-gray-600">CCTV 1: 192.168.1.14, CCTV 2: 192.168.1.15</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 bg-blue-100 p-4 rounded-xl">
+              <p class="font-semibold text-blue-800">✅ Hasil: Pengunjung dapat IP otomatis, kasir & CCTV punya IP tetap!</p>
+            </div>`
+          }
+        }
+      },
+      {
+        id: 'mikrotik-4',
+        title: 'Firewall Mikrotik',
+        icon: '🛡️',
+        content: {
+          sections: [
+            {
+              title: '📌 Pengertian Firewall',
+              content: `<p class="mb-4"><strong>Firewall</strong> adalah sistem keamanan jaringan yang memantau dan mengontrol lalu lintas data berdasarkan aturan keamanan yang telah ditentukan. Firewall bertindak sebagai penghalang antara jaringan internal (yang aman) dengan jaringan eksternal (yang tidak aman seperti internet).</p>
+              <p class="mb-4">Pada Mikrotik, firewall sangat powerful dengan kemampuan:</p>
+              <ul class="list-disc pl-6 space-y-2">
+                <li>Memfilter paket data berdasarkan IP, port, protokol</li>
+                <li>NAT (Network Address Translation)</li>
+                <li>Mangle (menandai paket untuk QoS)</li>
+                <li>Connection tracking untuk stateful filtering</li>
+              </ul>`
+            },
+            {
+              title: '📌 Konsep Filter Rules',
+              content: `<p class="mb-4">Filter Rules memiliki 3 chain utama:</p>
+              <div class="space-y-3 mb-4">
+                <div class="bg-red-50 p-4 rounded-lg border-l-4 border-red-500">
+                  <strong>INPUT</strong>
+                  <p class="text-sm mt-1">Paket yang masuk KE router (misal: akses Winbox ke Mikrotik)</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg border-l-4 border-green-500">
+                  <strong>OUTPUT</strong>
+                  <p class="text-sm mt-1">Paket yang keluar DARI router (misal: Mikrotik ping ke internet)</p>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                  <strong>FORWARD</strong>
+                  <p class="text-sm mt-1">Paket yang MELEWATI router (misal: client akses ke internet)</p>
+                </div>
+              </div>
+              <p class="mb-4"><strong>Action yang tersedia:</strong></p>
+              <ul class="list-disc pl-6 space-y-1">
+                <li><strong>accept:</strong> Izinkan paket lewat</li>
+                <li><strong>drop:</strong> Buang paket tanpa notifikasi</li>
+                <li><strong>reject:</strong> Tolak paket dengan notifikasi</li>
+                <li><strong>log:</strong> Catat aktivitas ke log</li>
+              </ul>`
+            },
+            {
+              title: '📌 Contoh Konfigurasi Firewall',
+              content: `<div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm mb-4">
+                <p class="text-gray-400"># Blokir akses ke situs tertentu</p>
+                <p>/ip firewall filter add chain=forward dst-address=157.240.1.35 action=drop comment="Blokir Facebook"</p>
+                <p class="mt-3 text-gray-400"># Blokir port tertentu</p>
+                <p>/ip firewall filter add chain=forward protocol=tcp dst-port=443 action=drop</p>
+                <p class="mt-3 text-gray-400"># Izinkan hanya IP tertentu akses Winbox</p>
+                <p>/ip firewall filter add chain=input src-address=192.168.1.100 protocol=tcp dst-port=8291 action=accept</p>
+                <p>/ip firewall filter add chain=input protocol=tcp dst-port=8291 action=drop</p>
+              </div>
+              <p class="bg-yellow-50 p-3 rounded-lg"><strong>⚠️ Penting:</strong> Urutan rule sangat menentukan! Rule yang lebih spesifik harus diletakkan di atas.</p>`
+            },
+            {
+              title: '📌 Address List',
+              content: `<p class="mb-4">Address List memungkinkan pengelompokan IP untuk memudahkan pembuatan rule:</p>
+              <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm">
+                <p class="text-gray-400"># Buat daftar IP yang diblokir</p>
+                <p>/ip firewall address-list add list=blocked address=192.168.1.50</p>
+                <p>/ip firewall address-list add list=blocked address=192.168.1.51</p>
+                <p class="mt-2 text-gray-400"># Blokir semua IP dalam list</p>
+                <p>/ip firewall filter add chain=forward src-address-list=blocked action=drop</p>
+              </div>`
+            }
+          ],
+          caseStudy: {
+            title: '📋 Studi Kasus',
+            problem: `<p class="mb-3"><strong>Permasalahan:</strong></p>
+            <p class="mb-4 bg-red-50 p-4 rounded-lg border-l-4 border-red-400">Jaringan kantor sering mendapat serangan port scanning dan brute force SSH. Selain itu, ada karyawan yang sering mengakses situs streaming yang menghabiskan bandwidth. IT Manager meminta agar hanya IP admin yang bisa mengakses router, dan situs streaming diblokir di jam kerja.</p>`,
+            solution: `<p class="mb-3"><strong>Penyelesaian:</strong></p>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+                <div>
+                  <p><strong>Proteksi akses router</strong></p>
+                  <p class="text-sm text-gray-600">Izinkan hanya IP 192.168.1.10 (admin) akses Winbox, drop sisanya</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+                <div>
+                  <p><strong>Anti port scan</strong></p>
+                  <p class="text-sm text-gray-600">Deteksi dan blokir IP yang melakukan port scanning</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+                <div>
+                  <p><strong>Buat address-list streaming</strong></p>
+                  <p class="text-sm text-gray-600">Masukkan IP YouTube, Netflix, dll ke dalam list</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
+                <div>
+                  <p><strong>Scheduler untuk blokir</strong></p>
+                  <p class="text-sm text-gray-600">Aktifkan rule blokir streaming jam 08:00-17:00</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 bg-blue-100 p-4 rounded-xl">
+              <p class="font-semibold text-blue-800">✅ Hasil: Router aman dan bandwidth kantor terjaga!</p>
+            </div>`
+          }
+        }
+      },
+      {
+        id: 'mikrotik-5',
+        title: 'Wireless Network',
+        icon: '📶',
+        content: {
+          sections: [
+            {
+              title: '📌 Pengertian Wireless Network',
+              content: `<p class="mb-4"><strong>Wireless Network</strong> atau jaringan nirkabel adalah teknologi yang memungkinkan perangkat berkomunikasi tanpa kabel menggunakan gelombang radio. Pada Mikrotik, fitur wireless tersedia pada RouterBoard yang memiliki interface wlan.</p>
+              <p class="mb-4"><strong>Standar WiFi yang umum:</strong></p>
+              <ul class="list-disc pl-6 space-y-2">
+                <li><strong>802.11b/g:</strong> 2.4 GHz, kecepatan hingga 54 Mbps</li>
+                <li><strong>802.11n:</strong> 2.4/5 GHz, kecepatan hingga 450 Mbps</li>
+                <li><strong>802.11ac:</strong> 5 GHz, kecepatan hingga 1300 Mbps</li>
+                <li><strong>802.11ax (WiFi 6):</strong> 2.4/5/6 GHz, kecepatan hingga 9.6 Gbps</li>
+              </ul>`
+            },
+            {
+              title: '📌 Mode Wireless Mikrotik',
+              content: `<div class="space-y-3 mb-4">
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                  <strong>AP Bridge (Access Point)</strong>
+                  <p class="text-sm mt-1">Mode standar untuk memancarkan sinyal WiFi agar client bisa terhubung. Paling umum digunakan.</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg border-l-4 border-green-500">
+                  <strong>Station</strong>
+                  <p class="text-sm mt-1">Mikrotik sebagai client yang menangkap sinyal dari AP lain. Untuk menerima internet via WiFi.</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                  <strong>Station Bridge</strong>
+                  <p class="text-sm mt-1">Seperti station tapi bisa bridge, untuk menghubungkan 2 jaringan via wireless.</p>
+                </div>
+                <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-500">
+                  <strong>WDS (Wireless Distribution System)</strong>
+                  <p class="text-sm mt-1">Untuk memperluas jangkauan WiFi dengan menghubungkan beberapa AP.</p>
+                </div>
+              </div>`
+            },
+            {
+              title: '📌 Konfigurasi Dasar Wireless',
+              content: `<p class="mb-4">Langkah setup Access Point:</p>
+              <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm mb-4">
+                <p class="text-gray-400"># 1. Set mode dan SSID</p>
+                <p>/interface wireless set wlan1 mode=ap-bridge ssid="WiFi-Kantor" frequency=2437</p>
+                <p class="mt-2 text-gray-400"># 2. Setup security (WPA2)</p>
+                <p>/interface wireless security-profiles add name=secure authentication-types=wpa2-psk wpa2-pre-shared-key=password123</p>
+                <p class="mt-2 text-gray-400"># 3. Apply security profile</p>
+                <p>/interface wireless set wlan1 security-profile=secure</p>
+                <p class="mt-2 text-gray-400"># 4. Enable interface</p>
+                <p>/interface wireless enable wlan1</p>
+              </div>`
+            },
+            {
+              title: '📌 Keamanan Wireless',
+              content: `<p class="mb-4"><strong>Metode keamanan wireless:</strong></p>
+              <div class="space-y-3">
+                <div class="bg-red-50 p-3 rounded-lg border-l-4 border-red-400">
+                  <strong>Open (Tidak aman)</strong>
+                  <p class="text-sm">Tanpa password, siapapun bisa connect. Hanya untuk hotspot publik dengan captive portal.</p>
+                </div>
+                <div class="bg-yellow-50 p-3 rounded-lg border-l-4 border-yellow-400">
+                  <strong>WPA/WPA2-PSK</strong>
+                  <p class="text-sm">Password bersama untuk semua user. Standar untuk rumah dan kantor kecil.</p>
+                </div>
+                <div class="bg-green-50 p-3 rounded-lg border-l-4 border-green-400">
+                  <strong>WPA2-EAP (Enterprise)</strong>
+                  <p class="text-sm">Setiap user punya username/password sendiri. Untuk keamanan maksimal.</p>
+                </div>
+              </div>
+              <p class="mt-4 bg-blue-50 p-3 rounded-lg"><strong>💡 Tips Keamanan:</strong> Gunakan password minimal 12 karakter dengan kombinasi huruf, angka, dan simbol. Hindari SSID yang menunjukkan lokasi atau organisasi.</p>`
+            }
+          ],
+          caseStudy: {
+            title: '📋 Studi Kasus',
+            problem: `<p class="mb-3"><strong>Permasalahan:</strong></p>
+            <p class="mb-4 bg-red-50 p-4 rounded-lg border-l-4 border-red-400">Sebuah hotel ingin menyediakan WiFi untuk tamu di setiap lantai (5 lantai). Setiap lantai membutuhkan sinyal yang kuat. Tamu harus login dengan voucher yang berlaku 24 jam. Satu voucher hanya bisa dipakai 2 device. Staff hotel harus punya WiFi terpisah yang lebih cepat.</p>`,
+            solution: `<p class="mb-3"><strong>Penyelesaian:</strong></p>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+                <div>
+                  <p><strong>Pasang 5 AP (1 per lantai)</strong></p>
+                  <p class="text-sm text-gray-600">Gunakan RouterBoard dengan wireless untuk setiap lantai, connect ke switch utama</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+                <div>
+                  <p><strong>Buat 2 SSID</strong></p>
+                  <p class="text-sm text-gray-600">"Hotel-Guest" (open + hotspot) dan "Hotel-Staff" (WPA2-PSK)</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+                <div>
+                  <p><strong>Setup Hotspot Server</strong></p>
+                  <p class="text-sm text-gray-600">User Profile: 24 jam, limit 2 device per voucher (shared-users=2)</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
+                <div>
+                  <p><strong>Bandwidth Management</strong></p>
+                  <p class="text-sm text-gray-600">Guest: 5 Mbps/user, Staff: 20 Mbps/user</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 bg-blue-100 p-4 rounded-xl">
+              <p class="font-semibold text-blue-800">✅ Hasil: Tamu dapat voucher di resepsionis, staff punya akses prioritas!</p>
+            </div>`
+          }
+        }
+      }
+    ];
+
+    const debianChapters = [
+      {
+        id: 'debian-1',
+        title: 'Proxy Server',
+        icon: '🔄',
+        content: {
+          sections: [
+            {
+              title: '📌 Pengertian Proxy Server',
+              content: `<p class="mb-4"><strong>Proxy Server</strong> adalah server perantara yang bertindak sebagai penghubung antara client dan server tujuan di internet. Ketika client mengakses website, permintaan akan melewati proxy terlebih dahulu sebelum diteruskan ke server tujuan.</p>
+              <p class="mb-4">Proxy server yang paling populer di Debian adalah <strong>Squid Proxy</strong>, yang merupakan software open-source dengan fitur lengkap untuk caching dan filtering.</p>
+              <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                <strong>Cara Kerja Proxy:</strong>
+                <ol class="list-decimal pl-5 mt-2 space-y-1 text-sm">
+                  <li>Client request website → Proxy Server</li>
+                  <li>Proxy cek cache, jika ada → kirim dari cache</li>
+                  <li>Jika tidak ada → ambil dari internet → simpan di cache → kirim ke client</li>
+                </ol>
+              </div>`
+            },
+            {
+              title: '📌 Fungsi dan Manfaat Proxy',
+              content: `<div class="space-y-3">
+                <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                  <strong>1. Caching (Mempercepat Akses)</strong>
+                  <p class="text-sm mt-1">Menyimpan konten yang sering diakses sehingga request berikutnya lebih cepat karena tidak perlu download ulang dari internet.</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                  <strong>2. Filtering (Memblokir Konten)</strong>
+                  <p class="text-sm mt-1">Memblokir akses ke situs tertentu berdasarkan URL, kata kunci, atau kategori. Berguna untuk sekolah dan kantor.</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                  <strong>3. Bandwidth Saving</strong>
+                  <p class="text-sm mt-1">Menghemat bandwidth karena konten yang sama tidak perlu di-download berulang kali.</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                  <strong>4. Anonymity</strong>
+                  <p class="text-sm mt-1">Menyembunyikan IP asli client dari server tujuan.</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                  <strong>5. Logging & Monitoring</strong>
+                  <p class="text-sm mt-1">Mencatat semua aktivitas browsing untuk audit dan analisis penggunaan internet.</p>
+                </div>
+              </div>`
+            },
+            {
+              title: '📌 Instalasi dan Konfigurasi Squid',
+              content: `<p class="mb-4">Langkah instalasi Squid di Debian:</p>
+              <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm mb-4">
+                <p class="text-gray-400"># Update repository dan install squid</p>
+                <p>sudo apt update</p>
+                <p>sudo apt install squid -y</p>
+                <p class="mt-3 text-gray-400"># Backup konfigurasi default</p>
+                <p>sudo cp /etc/squid/squid.conf /etc/squid/squid.conf.backup</p>
+                <p class="mt-3 text-gray-400"># Edit konfigurasi</p>
+                <p>sudo nano /etc/squid/squid.conf</p>
+              </div>
+              <p class="mb-3"><strong>Konfigurasi dasar squid.conf:</strong></p>
+              <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm">
+                <p class="text-gray-400"># Port proxy</p>
+                <p>http_port 3128</p>
+                <p class="mt-2 text-gray-400"># Izinkan jaringan lokal</p>
+                <p>acl localnet src 192.168.1.0/24</p>
+                <p>http_access allow localnet</p>
+                <p class="mt-2 text-gray-400"># Blokir situs</p>
+                <p>acl blocked_sites dstdomain .facebook.com .tiktok.com</p>
+                <p>http_access deny blocked_sites</p>
+              </div>`
+            },
+            {
+              title: '📌 Transparent Proxy',
+              content: `<p class="mb-4"><strong>Transparent Proxy</strong> memaksa semua traffic HTTP melewati proxy tanpa perlu setting manual di browser client. Cocok untuk jaringan yang ingin memfilter konten secara paksa.</p>
+              <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm mb-4">
+                <p class="text-gray-400"># Di squid.conf, ubah port menjadi:</p>
+                <p>http_port 3128 transparent</p>
+                <p class="mt-3 text-gray-400"># Redirect traffic port 80 ke squid (di router/iptables)</p>
+                <p>iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port 3128</p>
+              </div>
+              <p class="bg-yellow-50 p-3 rounded-lg"><strong>⚠️ Catatan:</strong> Transparent proxy hanya bekerja untuk HTTP. Untuk HTTPS perlu SSL Bump yang lebih kompleks.</p>`
+            }
+          ],
+          caseStudy: {
+            title: '📋 Studi Kasus',
+            problem: `<p class="mb-3"><strong>Permasalahan:</strong></p>
+            <p class="mb-4 bg-red-50 p-4 rounded-lg border-l-4 border-red-400">Lab komputer sekolah dengan 40 PC sering mengalami internet lambat karena siswa membuka YouTube dan media sosial saat jam pelajaran. Kepala lab ingin memblokir situs tersebut dan mempercepat akses ke situs pembelajaran. Internet sekolah hanya 50 Mbps yang dibagi untuk seluruh sekolah.</p>`,
+            solution: `<p class="mb-3"><strong>Penyelesaian:</strong></p>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+                <div>
+                  <p><strong>Install Squid Proxy</strong> di server Debian lab</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+                <div>
+                  <p><strong>Konfigurasi ACL blokir</strong>: facebook, tiktok, youtube, instagram</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+                <div>
+                  <p><strong>Set cache_dir</strong> untuk menyimpan cache 10GB</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
+                <div>
+                  <p><strong>Aktifkan transparent proxy</strong> agar tidak perlu setting browser</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 bg-purple-100 p-4 rounded-xl">
+              <p class="font-semibold text-purple-800">✅ Hasil: Situs terblokir, akses ke situs edukasi lebih cepat berkat caching!</p>
+            </div>`
+          }
+        }
+      },
+      {
+        id: 'debian-2',
+        title: 'DNS Server',
+        icon: '🌍',
+        content: {
+          sections: [
+            {
+              title: '📌 Pengertian DNS',
+              content: `<p class="mb-4"><strong>DNS (Domain Name System)</strong> adalah sistem yang menerjemahkan nama domain yang mudah diingat manusia (seperti google.com) menjadi alamat IP yang dipahami komputer (seperti 142.250.190.46).</p>
+              <p class="mb-4">Tanpa DNS, kita harus mengingat alamat IP setiap website yang ingin dikunjungi. DNS sering disebut sebagai "buku telepon" internet.</p>
+              <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                <strong>Jenis DNS Server:</strong>
+                <ul class="list-disc pl-5 mt-2 space-y-1">
+                  <li><strong>Authoritative:</strong> Menyimpan record asli sebuah domain</li>
+                  <li><strong>Recursive/Caching:</strong> Menyimpan cache hasil query untuk mempercepat</li>
+                  <li><strong>Forwarding:</strong> Meneruskan query ke DNS lain</li>
+                </ul>
+              </div>`
+            },
+            {
+              title: '📌 Cara Kerja DNS',
+              content: `<p class="mb-4">Proses DNS Query (ketika mengakses www.example.com):</p>
+              <div class="space-y-3">
+                <div class="flex items-start gap-3 bg-purple-50 p-3 rounded-lg">
+                  <span class="bg-purple-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+                  <p>Browser cek cache lokal dan file hosts</p>
+                </div>
+                <div class="flex items-start gap-3 bg-purple-50 p-3 rounded-lg">
+                  <span class="bg-purple-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+                  <p>Query ke DNS Server yang dikonfigurasi (misal: ISP atau 8.8.8.8)</p>
+                </div>
+                <div class="flex items-start gap-3 bg-purple-50 p-3 rounded-lg">
+                  <span class="bg-purple-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+                  <p>Jika tidak ada cache, query ke Root DNS → TLD DNS (.com) → Authoritative DNS</p>
+                </div>
+                <div class="flex items-start gap-3 bg-purple-50 p-3 rounded-lg">
+                  <span class="bg-purple-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
+                  <p>IP Address dikirim balik ke client, disimpan di cache</p>
+                </div>
+              </div>`
+            },
+            {
+              title: '📌 Jenis DNS Record',
+              content: `<div class="space-y-2 mb-4">
+                <div class="bg-gray-100 p-3 rounded-lg flex items-center gap-3">
+                  <span class="bg-purple-500 text-white px-2 py-1 rounded font-mono text-sm">A</span>
+                  <span>Mengarahkan domain ke IPv4 address</span>
+                </div>
+                <div class="bg-gray-100 p-3 rounded-lg flex items-center gap-3">
+                  <span class="bg-purple-500 text-white px-2 py-1 rounded font-mono text-sm">AAAA</span>
+                  <span>Mengarahkan domain ke IPv6 address</span>
+                </div>
+                <div class="bg-gray-100 p-3 rounded-lg flex items-center gap-3">
+                  <span class="bg-purple-500 text-white px-2 py-1 rounded font-mono text-sm">CNAME</span>
+                  <span>Alias dari domain lain</span>
+                </div>
+                <div class="bg-gray-100 p-3 rounded-lg flex items-center gap-3">
+                  <span class="bg-purple-500 text-white px-2 py-1 rounded font-mono text-sm">MX</span>
+                  <span>Mail server untuk domain tersebut</span>
+                </div>
+                <div class="bg-gray-100 p-3 rounded-lg flex items-center gap-3">
+                  <span class="bg-purple-500 text-white px-2 py-1 rounded font-mono text-sm">NS</span>
+                  <span>Name server yang authoritative untuk domain</span>
+                </div>
+                <div class="bg-gray-100 p-3 rounded-lg flex items-center gap-3">
+                  <span class="bg-purple-500 text-white px-2 py-1 rounded font-mono text-sm">PTR</span>
+                  <span>Reverse DNS, IP ke domain</span>
+                </div>
+              </div>`
+            },
+            {
+              title: '📌 Instalasi BIND9',
+              content: `<p class="mb-4">BIND9 adalah software DNS server paling populer:</p>
+              <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm mb-4">
+                <p class="text-gray-400"># Install BIND9</p>
+                <p>sudo apt install bind9 bind9utils -y</p>
+                <p class="mt-3 text-gray-400"># Edit konfigurasi zona</p>
+                <p>sudo nano /etc/bind/named.conf.local</p>
+                <p class="mt-3 text-gray-400"># Tambahkan zona</p>
+                <p>zone "sekolah.local" {</p>
+                <p>    type master;</p>
+                <p>    file "/etc/bind/db.sekolah.local";</p>
+                <p>};</p>
+              </div>`
+            }
+          ],
+          caseStudy: {
+            title: '📋 Studi Kasus',
+            problem: `<p class="mb-3"><strong>Permasalahan:</strong></p>
+            <p class="mb-4 bg-red-50 p-4 rounded-lg border-l-4 border-red-400">Sekolah ingin membuat domain internal "smk.local" agar siswa bisa mengakses server lab dengan nama yang mudah diingat seperti "elearning.smk.local" atau "library.smk.local" tanpa harus mengingat IP address. Selain itu, DNS juga harus bisa resolve domain internet biasa.</p>`,
+            solution: `<p class="mb-3"><strong>Penyelesaian:</strong></p>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+                <div>
+                  <p><strong>Install BIND9</strong> di server Debian</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+                <div>
+                  <p><strong>Buat zona "smk.local"</strong> dengan record A untuk setiap server</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+                <div>
+                  <p><strong>Konfigurasi forwarders</strong> ke 8.8.8.8 untuk domain internet</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
+                <div>
+                  <p><strong>Set DNS server di DHCP</strong> agar semua client otomatis menggunakan DNS lokal</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 bg-purple-100 p-4 rounded-xl">
+              <p class="font-semibold text-purple-800">✅ Hasil: elearning.smk.local, library.smk.local aktif dan mudah diakses!</p>
+            </div>`
+          }
+        }
+      },
+      {
+        id: 'debian-3',
+        title: 'FTP Server',
+        icon: '📂',
+        content: {
+          sections: [
+            {
+              title: '📌 Pengertian FTP',
+              content: `<p class="mb-4"><strong>FTP (File Transfer Protocol)</strong> adalah protokol standar untuk transfer file antara client dan server melalui jaringan TCP/IP. FTP bekerja pada port 21 (control) dan port 20 (data transfer).</p>
+              <p class="mb-4">FTP server yang populer di Debian:</p>
+              <ul class="list-disc pl-6 space-y-2">
+                <li><strong>vsftpd:</strong> Very Secure FTP Daemon, ringan dan aman</li>
+                <li><strong>ProFTPD:</strong> Fitur lengkap, mirip Apache dalam konfigurasi</li>
+                <li><strong>Pure-FTPd:</strong> Fokus pada keamanan dan performa</li>
+              </ul>`
+            },
+            {
+              title: '📌 Mode FTP',
+              content: `<div class="space-y-3 mb-4">
+                <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                  <strong>Active Mode</strong>
+                  <p class="text-sm mt-1">Server membuka koneksi data ke client. Sering terblokir firewall client.</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                  <strong>Passive Mode (PASV)</strong>
+                  <p class="text-sm mt-1">Client yang membuka koneksi data. Lebih firewall-friendly, direkomendasikan.</p>
+                </div>
+              </div>
+              <div class="bg-yellow-50 p-4 rounded-lg">
+                <strong>⚠️ Keamanan FTP:</strong>
+                <p class="text-sm mt-1">FTP standar mengirim password dalam plain text! Untuk keamanan, gunakan:</p>
+                <ul class="list-disc pl-5 mt-2 text-sm">
+                  <li><strong>FTPS:</strong> FTP over SSL/TLS</li>
+                  <li><strong>SFTP:</strong> SSH File Transfer Protocol (port 22)</li>
+                </ul>
+              </div>`
+            },
+            {
+              title: '📌 Instalasi dan Konfigurasi vsftpd',
+              content: `<div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm mb-4">
+                <p class="text-gray-400"># Install vsftpd</p>
+                <p>sudo apt install vsftpd -y</p>
+                <p class="mt-3 text-gray-400"># Backup konfigurasi</p>
+                <p>sudo cp /etc/vsftpd.conf /etc/vsftpd.conf.backup</p>
+                <p class="mt-3 text-gray-400"># Edit konfigurasi</p>
+                <p>sudo nano /etc/vsftpd.conf</p>
+              </div>
+              <p class="mb-3"><strong>Konfigurasi penting vsftpd.conf:</strong></p>
+              <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm">
+                <p class="text-gray-400"># Izinkan login user lokal</p>
+                <p>local_enable=YES</p>
+                <p class="mt-2 text-gray-400"># Izinkan upload</p>
+                <p>write_enable=YES</p>
+                <p class="mt-2 text-gray-400"># Batasi user ke home directory</p>
+                <p>chroot_local_user=YES</p>
+                <p class="mt-2 text-gray-400"># Aktifkan passive mode</p>
+                <p>pasv_enable=YES</p>
+                <p>pasv_min_port=30000</p>
+                <p>pasv_max_port=31000</p>
+              </div>`
+            },
+            {
+              title: '📌 Mengakses FTP Server',
+              content: `<p class="mb-4"><strong>Cara mengakses FTP:</strong></p>
+              <div class="space-y-3">
+                <div class="bg-gray-100 p-4 rounded-lg">
+                  <strong>1. Browser</strong>
+                  <p class="text-sm mt-1">Ketik: ftp://username:password@ip-server (hanya download)</p>
+                </div>
+                <div class="bg-gray-100 p-4 rounded-lg">
+                  <strong>2. Command Line</strong>
+                  <p class="text-sm mt-1">Perintah: <code class="bg-gray-300 px-1 rounded">ftp ip-server</code></p>
+                </div>
+                <div class="bg-gray-100 p-4 rounded-lg">
+                  <strong>3. FTP Client (Rekomendasi)</strong>
+                  <p class="text-sm mt-1">FileZilla, WinSCP - GUI dengan fitur lengkap</p>
+                </div>
+              </div>`
+            }
+          ],
+          caseStudy: {
+            title: '📋 Studi Kasus',
+            problem: `<p class="mb-3"><strong>Permasalahan:</strong></p>
+            <p class="mb-4 bg-red-50 p-4 rounded-lg border-l-4 border-red-400">Guru-guru di sekolah kesulitan berbagi materi pelajaran dalam ukuran besar (video pembelajaran, file presentasi). Email dibatasi 25MB dan flashdisk sering terkena virus. Dibutuhkan sistem terpusat untuk upload dan download materi dengan akses terbatas per guru.</p>`,
+            solution: `<p class="mb-3"><strong>Penyelesaian:</strong></p>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+                <div>
+                  <p><strong>Install vsftpd</strong> di server Debian sekolah</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+                <div>
+                  <p><strong>Buat user untuk setiap guru</strong> dengan direktori masing-masing</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+                <div>
+                  <p><strong>Aktifkan chroot</strong> agar setiap guru hanya bisa akses foldernya sendiri</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
+                <div>
+                  <p><strong>Buat folder /shared</strong> untuk materi bersama dengan akses read-only untuk siswa</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 bg-purple-100 p-4 rounded-xl">
+              <p class="font-semibold text-purple-800">✅ Hasil: Guru bisa upload materi kapan saja, siswa download dengan aman!</p>
+            </div>`
+          }
+        }
+      },
+      {
+        id: 'debian-4',
+        title: 'Web Server',
+        icon: '🌐',
+        content: {
+          sections: [
+            {
+              title: '📌 Pengertian Web Server',
+              content: `<p class="mb-4"><strong>Web Server</strong> adalah software yang melayani permintaan HTTP/HTTPS dari client (browser) dan mengirimkan halaman web sebagai respons. Web server adalah fondasi dari World Wide Web.</p>
+              <p class="mb-4"><strong>Web Server populer:</strong></p>
+              <ul class="list-disc pl-6 space-y-2">
+                <li><strong>Apache2:</strong> Paling populer, market share ~30%, sangat fleksibel</li>
+                <li><strong>Nginx:</strong> Cepat, efisien untuk high traffic, bisa jadi reverse proxy</li>
+                <li><strong>Lighttpd:</strong> Ringan, cocok untuk embedded system</li>
+              </ul>
+              <div class="mt-4 bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                <strong>Port Default:</strong>
+                <ul class="list-disc pl-5 mt-2">
+                  <li>HTTP: Port 80</li>
+                  <li>HTTPS: Port 443 (dengan SSL/TLS)</li>
+                </ul>
+              </div>`
+            },
+            {
+              title: '📌 Fungsi Web Server',
+              content: `<div class="space-y-3">
+                <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                  <strong>1. Hosting Website</strong>
+                  <p class="text-sm mt-1">Menyimpan dan menyajikan file HTML, CSS, JS, gambar ke browser pengunjung.</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                  <strong>2. Menjalankan Aplikasi Web</strong>
+                  <p class="text-sm mt-1">Dengan modul PHP, Python, atau lainnya untuk website dinamis.</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                  <strong>3. Virtual Hosting</strong>
+                  <p class="text-sm mt-1">Satu server bisa hosting banyak website dengan domain berbeda.</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                  <strong>4. SSL/TLS Encryption</strong>
+                  <p class="text-sm mt-1">Mengenkripsi komunikasi untuk keamanan data.</p>
+                </div>
+              </div>`
+            },
+            {
+              title: '📌 Instalasi Apache2',
+              content: `<div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm mb-4">
+                <p class="text-gray-400"># Install Apache2</p>
+                <p>sudo apt install apache2 -y</p>
+                <p class="mt-3 text-gray-400"># Cek status</p>
+                <p>sudo systemctl status apache2</p>
+                <p class="mt-3 text-gray-400"># Lokasi file website</p>
+                <p>/var/www/html/</p>
+                <p class="mt-3 text-gray-400"># Konfigurasi virtual host</p>
+                <p>/etc/apache2/sites-available/</p>
+              </div>
+              <p class="bg-blue-50 p-3 rounded-lg"><strong>💡 Test:</strong> Buka browser dan akses http://ip-server. Akan muncul halaman "It works!"</p>`
+            },
+            {
+              title: '📌 Virtual Host',
+              content: `<p class="mb-4">Virtual Host memungkinkan satu server hosting banyak website:</p>
+              <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm mb-4">
+                <p class="text-gray-400"># Buat file virtual host</p>
+                <p>sudo nano /etc/apache2/sites-available/sekolah.conf</p>
+                <p class="mt-3 text-gray-400"># Isi konfigurasi:</p>
+                <p>&lt;VirtualHost *:80&gt;</p>
+                <p>    ServerName sekolah.local</p>
+                <p>    ServerAlias www.sekolah.local</p>
+                <p>    DocumentRoot /var/www/sekolah</p>
+                <p>    ErrorLog \${APACHE_LOG_DIR}/sekolah_error.log</p>
+                <p>&lt;/VirtualHost&gt;</p>
+                <p class="mt-3 text-gray-400"># Aktifkan site</p>
+                <p>sudo a2ensite sekolah.conf</p>
+                <p>sudo systemctl reload apache2</p>
+              </div>`
+            }
+          ],
+          caseStudy: {
+            title: '📋 Studi Kasus',
+            problem: `<p class="mb-3"><strong>Permasalahan:</strong></p>
+            <p class="mb-4 bg-red-50 p-4 rounded-lg border-l-4 border-red-400">Sekolah ingin membuat website profil sekolah dan sistem e-learning (Moodle) yang berjalan di server yang sama. Website profil diakses via "www.smkn1.sch.id" dan e-learning via "elearning.smkn1.sch.id". Keduanya harus bisa diakses dari internet dan menggunakan HTTPS.</p>`,
+            solution: `<p class="mb-3"><strong>Penyelesaian:</strong></p>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+                <div>
+                  <p><strong>Install Apache2 dan PHP</strong> untuk menjalankan Moodle</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+                <div>
+                  <p><strong>Buat 2 Virtual Host</strong>: smkn1.sch.id dan elearning.smkn1.sch.id</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+                <div>
+                  <p><strong>Install Certbot</strong> untuk sertifikat SSL gratis dari Let's Encrypt</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
+                <div>
+                  <p><strong>Konfigurasi auto-renewal</strong> sertifikat SSL</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 bg-purple-100 p-4 rounded-xl">
+              <p class="font-semibold text-purple-800">✅ Hasil: Dua website berjalan aman dengan HTTPS di satu server!</p>
+            </div>`
+          }
+        }
+      },
+      {
+        id: 'debian-5',
+        title: 'DHCP Server Debian',
+        icon: '📋',
+        content: {
+          sections: [
+            {
+              title: '📌 Pengertian DHCP Server',
+              content: `<p class="mb-4"><strong>DHCP Server</strong> pada Debian menggunakan software <strong>isc-dhcp-server</strong> untuk mendistribusikan IP address secara otomatis ke client dalam jaringan.</p>
+              <p class="mb-4">Berbeda dengan DHCP di Mikrotik, DHCP server Debian lebih fleksibel untuk jaringan besar dengan kemampuan:</p>
+              <ul class="list-disc pl-6 space-y-2">
+                <li>Multiple subnet dalam satu server</li>
+                <li>Failover configuration (backup DHCP server)</li>
+                <li>Dynamic DNS update</li>
+                <li>Class-based allocation</li>
+              </ul>`
+            },
+            {
+              title: '📌 Instalasi isc-dhcp-server',
+              content: `<div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm mb-4">
+                <p class="text-gray-400"># Install DHCP server</p>
+                <p>sudo apt install isc-dhcp-server -y</p>
+                <p class="mt-3 text-gray-400"># Tentukan interface yang akan melayani DHCP</p>
+                <p>sudo nano /etc/default/isc-dhcp-server</p>
+                <p class="mt-2 text-gray-400"># Ubah baris:</p>
+                <p>INTERFACESv4="eth0"</p>
+              </div>`
+            },
+            {
+              title: '📌 Konfigurasi dhcpd.conf',
+              content: `<p class="mb-4">File konfigurasi utama: <code class="bg-gray-200 px-2 py-1 rounded">/etc/dhcp/dhcpd.conf</code></p>
+              <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm mb-4">
+                <p class="text-gray-400"># Konfigurasi global</p>
+                <p>default-lease-time 600;</p>
+                <p>max-lease-time 7200;</p>
+                <p>authoritative;</p>
+                <p class="mt-3 text-gray-400"># Konfigurasi subnet</p>
+                <p>subnet 192.168.1.0 netmask 255.255.255.0 {</p>
+                <p>    range 192.168.1.100 192.168.1.200;</p>
+                <p>    option routers 192.168.1.1;</p>
+                <p>    option domain-name-servers 8.8.8.8, 8.8.4.4;</p>
+                <p>    option domain-name "sekolah.local";</p>
+                <p>}</p>
+                <p class="mt-3 text-gray-400"># Reservasi IP untuk MAC tertentu</p>
+                <p>host printer-kantor {</p>
+                <p>    hardware ethernet 00:11:22:33:44:55;</p>
+                <p>    fixed-address 192.168.1.50;</p>
+                <p>}</p>
+              </div>`
+            },
+            {
+              title: '📌 Manajemen DHCP Server',
+              content: `<div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm mb-4">
+                <p class="text-gray-400"># Start/Stop/Restart service</p>
+                <p>sudo systemctl start isc-dhcp-server</p>
+                <p>sudo systemctl stop isc-dhcp-server</p>
+                <p>sudo systemctl restart isc-dhcp-server</p>
+                <p class="mt-3 text-gray-400"># Cek status</p>
+                <p>sudo systemctl status isc-dhcp-server</p>
+                <p class="mt-3 text-gray-400"># Lihat lease yang aktif</p>
+                <p>cat /var/lib/dhcp/dhcpd.leases</p>
+                <p class="mt-3 text-gray-400"># Test konfigurasi</p>
+                <p>sudo dhcpd -t -cf /etc/dhcp/dhcpd.conf</p>
+              </div>
+              <p class="bg-yellow-50 p-3 rounded-lg"><strong>💡 Tips:</strong> Selalu test konfigurasi dengan <code>dhcpd -t</code> sebelum restart service untuk menghindari error!</p>`
+            }
+          ],
+          caseStudy: {
+            title: '📋 Studi Kasus',
+            problem: `<p class="mb-3"><strong>Permasalahan:</strong></p>
+            <p class="mb-4 bg-red-50 p-4 rounded-lg border-l-4 border-red-400">Jaringan gedung kampus memiliki 3 lantai dengan subnet berbeda. Setiap lantai membutuhkan DHCP dengan range IP berbeda. Terdapat juga beberapa server dan printer yang membutuhkan IP statis. Semua dikelola dari satu server Debian.</p>`,
+            solution: `<p class="mb-3"><strong>Penyelesaian:</strong></p>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+                <div>
+                  <p><strong>Konfigurasi 3 subnet</strong> dalam dhcpd.conf:</p>
+                  <p class="text-sm text-gray-600">Lantai 1: 192.168.1.0/24, Lantai 2: 192.168.2.0/24, Lantai 3: 192.168.3.0/24</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+                <div>
+                  <p><strong>Set range berbeda</strong> per subnet (contoh: .100-.200)</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+                <div>
+                  <p><strong>Buat host declaration</strong> untuk setiap printer dan server dengan MAC address</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 bg-green-50 p-3 rounded-lg">
+                <span class="bg-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">4</span>
+                <div>
+                  <p><strong>Pasang DHCP relay</strong> di setiap router lantai untuk meneruskan request ke server</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 bg-purple-100 p-4 rounded-xl">
+              <p class="font-semibold text-purple-800">✅ Hasil: Satu server mengelola DHCP untuk seluruh gedung dengan efisien!</p>
+            </div>`
+          }
+        }
+      }
+    ];
+
+    // ==================== UTILITY FUNCTIONS ====================
+    function isChapterCompleted(chapterId) {
+      return progressData.some(p => p.chapter_id === chapterId && p.completed);
+    }
+
+    function getCompletedCount(category) {
+      return progressData.filter(p => p.category === category && p.completed).length;
+    }
+
+    function getTotalChapters(category) {
+      return category === 'mikrotik' ? mikrotikChapters.length : debianChapters.length;
+    }
+
+    function getProgressPercentage(category) {
+      const completed = getCompletedCount(category);
+      const total = getTotalChapters(category);
+      return Math.round((completed / total) * 100);
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderApp() {
+      const app = document.getElementById('app');
+      
+      switch(currentPage) {
+        case 'home':
+          app.innerHTML = renderHomePage();
+          break;
+        case 'mikrotik-list':
+          app.innerHTML = renderChapterList('mikrotik');
+          break;
+        case 'debian-list':
+          app.innerHTML = renderChapterList('debian');
+          break;
+        case 'chapter':
+          app.innerHTML = renderChapterContent();
+          break;
+      }
+      
+      attachEventListeners();
+    }
+
+    function renderHomePage() {
+      const appTitle = config.app_title || defaultConfig.app_title;
+      const welcomeText = config.welcome_text || defaultConfig.welcome_text;
+      
+      return `
+        <div class="min-h-full w-full">
+          <!-- Header -->
+          <header class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 text-white py-8 px-4 md:py-12">
+            <div class="max-w-6xl mx-auto text-center slide-up">
+              <div class="flex justify-center mb-4">
+                <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+                  <svg class="w-16 h-16 md:w-20 md:h-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                  </svg>
+                </div>
+              </div>
+              <h1 id="app-title" class="text-2xl md:text-4xl lg:text-5xl font-extrabold mb-3 tracking-tight">${appTitle}</h1>
+              <p class="text-base md:text-xl text-white/90 font-medium">Panduan Lengkap untuk Menguasai Jaringan Komputer</p>
+            </div>
+          </header>
+
+          <!-- Welcome Section -->
+          <section class="px-4 py-8 md:py-12">
+            <div class="max-w-4xl mx-auto text-center fade-in">
+              <div class="bg-white rounded-3xl shadow-xl p-6 md:p-10 border border-gray-100">
+                <span class="inline-block bg-gradient-to-r from-blue-500 to-purple-500 text-white text-sm font-semibold px-4 py-2 rounded-full mb-4">
+                  👋 Halo, Siswa TKJ!
+                </span>
+                <h2 id="welcome-text" class="text-2xl md:text-3xl font-bold text-gray-800 mb-4">${welcomeText}</h2>
+                <p class="text-gray-600 text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
+                  Aplikasi ini dirancang khusus untuk membantu siswa SMK/TKJ mempelajari jaringan komputer secara 
+                  <strong class="text-blue-600">bertahap</strong>, <strong class="text-purple-600">mendalam</strong>, dan 
+                  <strong class="text-pink-600">aplikatif</strong>. Lengkap dengan penjelasan materi, studi kasus, dan penyelesaian masalah nyata.
+                </p>
+                <div class="flex flex-wrap justify-center gap-4 mt-6">
+                  <div class="flex items-center gap-2 bg-blue-50 px-4 py-2 rounded-full">
+                    <span class="text-blue-500">📚</span>
+                    <span class="text-sm font-medium text-blue-700">10 Materi Lengkap</span>
+                  </div>
+                  <div class="flex items-center gap-2 bg-purple-50 px-4 py-2 rounded-full">
+                    <span class="text-purple-500">💡</span>
+                    <span class="text-sm font-medium text-purple-700">Studi Kasus Nyata</span>
+                  </div>
+                  <div class="flex items-center gap-2 bg-pink-50 px-4 py-2 rounded-full">
+                    <span class="text-pink-500">✅</span>
+                    <span class="text-sm font-medium text-pink-700">Progress Tracking</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Course Cards -->
+          <section class="px-4 pb-12">
+            <div class="max-w-6xl mx-auto">
+              <h3 class="text-xl md:text-2xl font-bold text-gray-800 text-center mb-8">Pilih Materi Pembelajaran</h3>
+              
+              <div class="grid md:grid-cols-2 gap-6 md:gap-8">
+                <!-- Mikrotik Card -->
+                <div class="card-hover bg-white rounded-3xl shadow-xl overflow-hidden border border-blue-100">
+                  <div class="gradient-mikrotik p-6 md:p-8 text-white">
+                    <div class="flex items-center gap-4 mb-4">
+                      <div class="bg-white/20 backdrop-blur-sm rounded-xl p-3">
+                        <svg class="w-10 h-10 md:w-12 md:h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/>
+                        </svg>
+                      </div>
+                      <div>
+                        <h4 class="text-xl md:text-2xl font-bold">Materi Mikrotik</h4>
+                        <p class="text-blue-100 text-sm">Router & Network Management</p>
+                      </div>
+                    </div>
+                    <p class="text-blue-50 text-sm md:text-base">Pelajari konfigurasi router, DHCP, Firewall, dan Wireless Network dengan Mikrotik RouterOS.</p>
+                  </div>
+                  <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                      <span class="text-sm font-medium text-gray-600">Progress Belajar</span>
+                      <span class="text-sm font-bold text-blue-600">${getCompletedCount('mikrotik')}/${getTotalChapters('mikrotik')} Bab</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3 mb-4">
+                      <div class="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all duration-500" style="width: ${getProgressPercentage('mikrotik')}%"></div>
+                    </div>
+                    <button onclick="navigateTo('mikrotik-list')" class="btn-primary w-full bg-gradient-to-r from-blue-500 to-blue-600 text-white py-3 md:py-4 rounded-xl font-semibold text-base md:text-lg shadow-lg shadow-blue-200 hover:shadow-blue-300">
+                      Pelajari Sekarang →
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Debian Card -->
+                <div class="card-hover bg-white rounded-3xl shadow-xl overflow-hidden border border-purple-100">
+                  <div class="gradient-debian p-6 md:p-8 text-white">
+                    <div class="flex items-center gap-4 mb-4">
+                      <div class="bg-white/20 backdrop-blur-sm rounded-xl p-3">
+                        <svg class="w-10 h-10 md:w-12 md:h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/>
+                        </svg>
+                      </div>
+                      <div>
+                        <h4 class="text-xl md:text-2xl font-bold">Materi Debian</h4>
+                        <p class="text-purple-100 text-sm">Linux Server Administration</p>
+                      </div>
+                    </div>
+                    <p class="text-purple-50 text-sm md:text-base">Kuasai konfigurasi server Debian: Proxy, DNS, FTP, Web Server, dan DHCP Server.</p>
+                  </div>
+                  <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                      <span class="text-sm font-medium text-gray-600">Progress Belajar</span>
+                      <span class="text-sm font-bold text-purple-600">${getCompletedCount('debian')}/${getTotalChapters('debian')} Bab</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3 mb-4">
+                      <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-3 rounded-full transition-all duration-500" style="width: ${getProgressPercentage('debian')}%"></div>
+                    </div>
+                    <button onclick="navigateTo('debian-list')" class="btn-primary w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white py-3 md:py-4 rounded-xl font-semibold text-base md:text-lg shadow-lg shadow-purple-200 hover:shadow-purple-300">
+                      Pelajari Sekarang →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Footer -->
+          <footer class="bg-gray-900 text-white py-8 px-4">
+            <div class="max-w-4xl mx-auto text-center">
+              <p class="text-gray-400 text-sm">© 2024 Pembelajaran TKJ Interactive</p>
+              <p class="text-gray-500 text-xs mt-2">Dibuat untuk siswa SMK Teknik Komputer dan Jaringan</p>
+            </div>
+          </footer>
+        </div>
+      `;
+    }
+
+    function renderChapterList(category) {
+      const isMikrotik = category === 'mikrotik';
+      const chapters = isMikrotik ? mikrotikChapters : debianChapters;
+      const title = isMikrotik ? 'Materi Mikrotik' : 'Materi Debian';
+      const subtitle = isMikrotik ? 'Router & Network Management' : 'Linux Server Administration';
+      const gradientClass = isMikrotik ? 'gradient-mikrotik' : 'gradient-debian';
+      const accentColor = isMikrotik ? 'blue' : 'purple';
+      const completed = getCompletedCount(category);
+      const total = getTotalChapters(category);
+      const percentage = getProgressPercentage(category);
+
+      return `
+        <div class="min-h-full w-full">
+          <!-- Header -->
+          <header class="${gradientClass} text-white py-6 px-4 sticky top-0 z-10">
+            <div class="max-w-4xl mx-auto">
+              <button onclick="navigateTo('home')" class="flex items-center gap-2 text-white/80 hover:text-white mb-4 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span class="text-sm font-medium">Kembali ke Beranda</span>
+              </button>
+              <div class="flex items-center gap-4">
+                <div class="bg-white/20 backdrop-blur-sm rounded-xl p-3">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                  </svg>
+                </div>
+                <div>
+                  <h1 class="text-xl md:text-2xl font-bold">${title}</h1>
+                  <p class="text-white/80 text-sm">${subtitle}</p>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <!-- Progress Overview -->
+          <div class="bg-white shadow-md px-4 py-4 border-b">
+            <div class="max-w-4xl mx-auto">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-gray-600">Progress Keseluruhan</span>
+                <span class="text-sm font-bold text-${accentColor}-600">${completed}/${total} Bab Selesai (${percentage}%)</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-gradient-to-r ${isMikrotik ? 'from-blue-500 to-blue-600' : 'from-purple-500 to-pink-500'} h-2 rounded-full transition-all duration-500" style="width: ${percentage}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chapter List -->
+          <div class="px-4 py-6">
+            <div class="max-w-4xl mx-auto space-y-4">
+              ${chapters.map((chapter, index) => {
+                const isCompleted = isChapterCompleted(chapter.id);
+                return `
+                  <div onclick="openChapter('${chapter.id}', '${category}')" class="chapter-card bg-white rounded-2xl shadow-md border ${isCompleted ? `border-${accentColor}-200 bg-${accentColor}-50/30` : 'border-gray-100'} p-4 md:p-5 cursor-pointer">
+                    <div class="flex items-center gap-4">
+                      <div class="flex-shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-xl ${isCompleted ? `bg-${accentColor}-500` : `bg-${accentColor}-100`} flex items-center justify-center text-2xl">
+                        ${isCompleted ? '✅' : chapter.icon}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-1">
+                          <span class="text-xs font-semibold text-${accentColor}-600 bg-${accentColor}-100 px-2 py-0.5 rounded-full">BAB ${index + 1}</span>
+                          ${isCompleted ? `<span class="text-xs font-semibold text-green-600 bg-green-100 px-2 py-0.5 rounded-full">✓ Selesai</span>` : ''}
+                        </div>
+                        <h3 class="font-semibold text-gray-800 text-sm md:text-base truncate">${chapter.title}</h3>
+                      </div>
+                      <svg class="w-5 h-5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                      </svg>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChapterContent() {
+      if (!currentChapter || !currentCategory) return '';
+      
+      const chapters = currentCategory === 'mikrotik' ? mikrotikChapters : debianChapters;
+      const chapter = chapters.find(c => c.id === currentChapter);
+      if (!chapter) return '';
+      
+      const chapterIndex = chapters.findIndex(c => c.id === currentChapter);
+      const isMikrotik = currentCategory === 'mikrotik';
+      const gradientClass = isMikrotik ? 'gradient-mikrotik' : 'gradient-debian';
+      const accentColor = isMikrotik ? 'blue' : 'purple';
+      const isCompleted = isChapterCompleted(chapter.id);
+
+      return `
+        <div class="min-h-full w-full">
+          <!-- Header -->
+          <header class="${gradientClass} text-white py-6 px-4 sticky top-0 z-10">
+            <div class="max-w-4xl mx-auto">
+              <button onclick="navigateTo('${currentCategory}-list')" class="flex items-center gap-2 text-white/80 hover:text-white mb-4 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span class="text-sm font-medium">Kembali ke Daftar Materi</span>
+              </button>
+              <div class="flex items-center gap-3">
+                <span class="text-3xl md:text-4xl">${chapter.icon}</span>
+                <div>
+                  <span class="text-xs font-semibold text-white/80 bg-white/20 px-2 py-0.5 rounded-full">BAB ${chapterIndex + 1}</span>
+                  <h1 class="text-lg md:text-xl font-bold mt-1">${chapter.title}</h1>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <!-- Content -->
+          <div class="px-4 py-6">
+            <div class="max-w-4xl mx-auto space-y-6">
+              ${chapter.content.sections.map(section => `
+                <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-5 md:p-6 fade-in">
+                  <h2 class="text-lg md:text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    ${section.title}
+                  </h2>
+                  <div class="prose prose-sm md:prose-base max-w-none text-gray-700 leading-relaxed">
+                    ${section.content}
+                  </div>
+                </div>
+              `).join('')}
+
+              <!-- Case Study -->
+              <div class="bg-gradient-to-br ${isMikrotik ? 'from-blue-50 to-indigo-50 border-blue-200' : 'from-purple-50 to-pink-50 border-purple-200'} rounded-2xl shadow-md border p-5 md:p-6 fade-in">
+                <h2 class="text-lg md:text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                  ${chapter.content.caseStudy.title}
+                </h2>
+                <div class="space-y-4">
+                  <div class="prose prose-sm md:prose-base max-w-none text-gray-700">
+                    ${chapter.content.caseStudy.problem}
+                  </div>
+                  <div class="prose prose-sm md:prose-base max-w-none text-gray-700">
+                    ${chapter.content.caseStudy.solution}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mark Complete Button -->
+              <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-5 md:p-6">
+                <div class="text-center">
+                  ${isCompleted ? `
+                    <div class="flex flex-col items-center gap-3">
+                      <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+                        <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                      </div>
+                      <p class="text-green-600 font-semibold">Materi ini sudah selesai dipelajari! 🎉</p>
+                      <button onclick="navigateTo('${currentCategory}-list')" class="btn-primary bg-${accentColor}-500 hover:bg-${accentColor}-600 text-white px-6 py-3 rounded-xl font-semibold transition-colors">
+                        Lanjut ke Materi Berikutnya →
+                      </button>
+                    </div>
+                  ` : `
+                    <p class="text-gray-600 mb-4">Sudah selesai mempelajari materi ini?</p>
+                    <button id="markCompleteBtn" onclick="markChapterComplete('${chapter.id}', '${currentCategory}')" class="btn-primary bg-gradient-to-r ${isMikrotik ? 'from-blue-500 to-blue-600' : 'from-purple-500 to-pink-500'} text-white px-8 py-3 rounded-xl font-semibold shadow-lg">
+                      ✅ Tandai Selesai
+                    </button>
+                  `}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== NAVIGATION ====================
+    function navigateTo(page) {
+      currentPage = page;
+      currentChapter = null;
+      currentCategory = null;
+      renderApp();
+      window.scrollTo(0, 0);
+    }
+
+    function openChapter(chapterId, category) {
+      currentPage = 'chapter';
+      currentChapter = chapterId;
+      currentCategory = category;
+      renderApp();
+      window.scrollTo(0, 0);
+    }
+
+    async function markChapterComplete(chapterId, category) {
+      if (isLoading) return;
+      
+      const btn = document.getElementById('markCompleteBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="animate-pulse">⏳ Menyimpan...</span>';
+      }
+      
+      isLoading = true;
+      
+      // Check if already completed
+      const existingProgress = progressData.find(p => p.chapter_id === chapterId);
+      
+      if (existingProgress) {
+        if (!existingProgress.completed) {
+          const result = await window.dataSdk.update({
+            ...existingProgress,
+            completed: true,
+            completed_at: new Date().toISOString()
+          });
+          
+          if (!result.isOk) {
+            console.error('Failed to update progress');
+            if (btn) {
+              btn.disabled = false;
+              btn.innerHTML = '✅ Tandai Selesai';
+            }
+          }
+        }
+      } else {
+        // Check limit
+        if (progressData.length >= 999) {
+          const errorDiv = document.createElement('div');
+          errorDiv.className = 'text-red-500 text-sm mt-2';
+          errorDiv.textContent = 'Batas penyimpanan tercapai!';
+          btn.parentNode.appendChild(errorDiv);
+          isLoading = false;
+          return;
+        }
+        
+        const result = await window.dataSdk.create({
+          chapter_id: chapterId,
+          category: category,
+          completed: true,
+          completed_at: new Date().toISOString()
+        });
+        
+        if (!result.isOk) {
+          console.error('Failed to create progress');
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '✅ Tandai Selesai';
+          }
+        }
+      }
+      
+      isLoading = false;
+    }
+
+    function attachEventListeners() {
+      // Event listeners attached via onclick attributes
+    }
+
+    // ==================== SDK INITIALIZATION ====================
+    const dataHandler = {
+      onDataChanged(data) {
+        progressData = data;
+        renderApp();
+      }
+    };
+
+    async function initApp() {
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (newConfig) => {
+            config = { ...config, ...newConfig };
+            
+            // Update title
+            const titleEl = document.getElementById('app-title');
+            if (titleEl) {
+              titleEl.textContent = config.app_title || defaultConfig.app_title;
+            }
+            
+            // Update welcome text
+            const welcomeEl = document.getElementById('welcome-text');
+            if (welcomeEl) {
+              welcomeEl.textContent = config.welcome_text || defaultConfig.welcome_text;
+            }
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['app_title', cfg.app_title || defaultConfig.app_title],
+            ['welcome_text', cfg.welcome_text || defaultConfig.welcome_text]
+          ])
+        });
+      }
+
+      // Initialize Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+
+      // Initial render
+      renderApp();
+    }
+
+    // Start the app
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c6034d0a2fe38f0',t:'MTc2OTc2ODEwNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
